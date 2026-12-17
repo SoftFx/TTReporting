@@ -16,6 +16,7 @@ TTReporting/
 │   ├── big-deposits/
 │   ├── negative-equity/
 │   ├── tt-statements/       # Account statements (daily / monthly) -> SeaweedFS
+│   ├── eq-keeper/           # Hourly equity snapshots MT4/MT5/TT -> ReportingServer schema eq_keeper
 │   ├── aggr-data_App/       # Shiny web dashboard
 │   └── user-data-App/       # Shiny web dashboard (User Analytics)
 │
@@ -30,6 +31,7 @@ TTReporting/
 │   ├── big-deposits
 │   ├── negative-equity
 │   ├── tt-statements
+│   ├── eq-keeper
 │   ├── swap-updater         # DISABLED, not in use
 │   ├── aggr-data-app
 │   └── user-data-app
@@ -58,7 +60,7 @@ TTReporting/
 
 ### Batch scripts (R / Python)
 
-Projects: `big-trades`, `count-trades`, `diff-prices`, `big-deposits`, `negative-equity`, `tt-statements`
+Projects: `big-trades`, `count-trades`, `diff-prices`, `big-deposits`, `negative-equity`, `tt-statements`, `eq-keeper`
 
 > `swap-updater` is **disabled and no longer relevant**: commented out in `prod/docker-compose.yml`, not run in
 > production. Its code, Dockerfile and example are kept only for history.
@@ -123,6 +125,7 @@ Secrets (DB passwords, the HSM monitoring product key) are **never hardcoded** i
   3. substitutes every `${VAR}` from the environment.
 - Inside Docker the `.env` is absent; secrets arrive via the compose `environment:` block, so `load_config()` reads them straight from the container environment.
 - The full config is printed to the job log as `cat(toJSON(redact_secrets(cfg), ...))` — every key named `password` / `secret` / `token` / `productKey` (case-insensitive) is masked as `***`, so secrets never leak into logs.
+  (`eq-keeper` prints a short config header instead and the full config only with `--verbose`.)
 
 **Variables per project:**
 
@@ -131,6 +134,7 @@ Secrets (DB passwords, the HSM monitoring product key) are **never hardcoded** i
 | `big-trades`, `count-trades`, `big-deposits`, `negative-equity` | `MT4_PASSWORD`, `MT5_PASSWORD`, `PG_PASSWORD`, `HSM_PRODUCT_KEY` |
 | `diff-prices` (PostgreSQL only, no MariaDB) | `PG_PASSWORD`, `HSM_PRODUCT_KEY` |
 | `tt-statements` (PostgreSQL only) | `PG_PASSWORD`, `HSM_PRODUCT_KEY` |
+| `eq-keeper` (own PostgreSQL role `user_eq_keeper`) | `MT4_PASSWORD`, `MT5_PASSWORD`, `EQ_KEEPER_PG_PASSWORD`, `HSM_PRODUCT_KEY` |
 
 Where each value lives:
 
@@ -142,7 +146,7 @@ Where each value lives:
 
 > Note: `prod/.env` is a **different** file — it stores only SSH parameters for the deploy `.bat` scripts (`SERVER`, `CADDY_CONTAINER`, `REMOTE_PROD_DIR`), **not** DB passwords or `HSM_PRODUCT_KEY`. Don't look for secrets there.
 
-**`HSM_PRODUCT_KEY`** is the product key for the soft-fx Health Status Monitor (`monitoring.connection.productKey` in `config.yaml`). It is the **same value across all 6 batch jobs**, so a single variable name is used everywhere.
+**`HSM_PRODUCT_KEY`** is the product key for the soft-fx Health Status Monitor (`monitoring.connection.productKey` in `config.yaml`). It is the **same value across all 7 batch jobs**, so a single variable name is used everywhere.
 
 Because `configDocker/config.yaml` is gitignored (real hosts/users), deploying a config change means **copying the updated `config.yaml` to the server manually** — it does not arrive via `git pull`. See [`prod/README.md`](prod/README.md) for the deploy flow.
 

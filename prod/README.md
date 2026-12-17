@@ -84,6 +84,7 @@ Batch jobs read secrets from the environment. On the server, create a `.env` fil
 MT4_PASSWORD=...
 MT5_PASSWORD=...
 PG_PASSWORD=...
+EQ_KEEPER_PG_PASSWORD=...
 HSM_PRODUCT_KEY=81851f0c-...
 ```
 
@@ -91,9 +92,10 @@ HSM_PRODUCT_KEY=81851f0c-...
 
 | Variable | Used by |
 |---|---|
-| `MT4_PASSWORD`, `MT5_PASSWORD` | `big-trades`, `count-trades`, `big-deposits`, `negative-equity` (MariaDB) |
-| `PG_PASSWORD` | all 6 batch jobs (PostgreSQL) |
-| `HSM_PRODUCT_KEY` | all 6 batch jobs — soft-fx Health Status Monitor product key (`productKey` in `config.yaml`) |
+| `MT4_PASSWORD`, `MT5_PASSWORD` | `big-trades`, `count-trades`, `big-deposits`, `negative-equity`, `eq-keeper` (MariaDB) |
+| `PG_PASSWORD` | all batch jobs except `eq-keeper` (PostgreSQL) |
+| `EQ_KEEPER_PG_PASSWORD` | `eq-keeper` only — PostgreSQL role `user_eq_keeper` (owner of schema `eq_keeper`) |
+| `HSM_PRODUCT_KEY` | all 7 batch jobs — soft-fx Health Status Monitor product key (`productKey` in `config.yaml`) |
 
 Each job's `configDocker/config.yaml` references these as `${VAR}` placeholders. The config file itself is gitignored (real hosts/users), so when it changes you must **copy the updated `config.yaml` to the server manually** — it does not arrive via `git pull`. See the root [`README.md`](../README.md#secrets--environment-variables-batch-r-projects) for the full secrets/env pattern.
 

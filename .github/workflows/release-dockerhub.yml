@@ -18,6 +18,7 @@ on:
           - aggr-data-app
           - user-data-app
           - tt-statements
+          - eq-keeper
   release:
     types: [published]
 
@@ -72,6 +73,10 @@ jobs:
             dockerfile: build/tt-statements
             context: .
             suffix: tt-statements
+          - name: eq-keeper
+            dockerfile: build/eq-keeper
+            context: .
+            suffix: eq-keeper
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

@@ -239,6 +239,21 @@ services:
       - ./diff-prices/dataDocker:/app/dataDocker:rw
     restart: "no"
 
+  # eq-keeper: hourly equity snapshots MT4/MT5/TT -> ReportingServer schema eq_keeper (Cronicle: every hour at :01)
+  eq-keeper:
+    profiles: ["jobs"]
+    image: softfx/tt-reporting:latest-eq-keeper
+    pull_policy: always
+    environment:
+      MT4_PASSWORD: ${MT4_PASSWORD}
+      MT5_PASSWORD: ${MT5_PASSWORD}
+      EQ_KEEPER_PG_PASSWORD: ${EQ_KEEPER_PG_PASSWORD}   # role user_eq_keeper (not PG_PASSWORD)
+      HSM_PRODUCT_KEY: ${HSM_PRODUCT_KEY}
+    volumes:
+      - ./eq-keeper/configDocker:/app/configDocker:ro
+      - ./eq-keeper/dataDocker:/app/dataDocker:rw
+    restart: "no"
+
   tt-statements-daily:
     profiles: ["jobs"]
     image: softfx/tt-reporting:latest-tt-statements
